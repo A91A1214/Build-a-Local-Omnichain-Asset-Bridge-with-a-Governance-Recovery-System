@@ -2,9 +2,10 @@ version: '3.8'
 
 services:
   chain-a:
-    image: node:18-alpine
-    command: >
-      sh -c "npm install -g hardhat && npx hardhat node --port 8545"
+    build:
+      context: .
+      dockerfile: relayer/Dockerfile
+    command: npx hardhat node --port 8545
     ports:
       - "8545:8545"
     healthcheck:
@@ -14,9 +15,10 @@ services:
       retries: 5
 
   chain-b:
-    image: node:18-alpine
-    command: >
-      sh -c "npm install -g hardhat && npx hardhat node --port 9545"
+    build:
+      context: .
+      dockerfile: relayer/Dockerfile
+    command: npx hardhat node --port 9545
     ports:
       - "9545:9545"
     healthcheck:
@@ -38,6 +40,26 @@ services:
       - DEPLOYER_PRIVATE_KEY=${DEPLOYER_PRIVATE_KEY}
       - CONFIRMATION_DEPTH=3
       - DB_PATH=/app/relayer_data/processed_nonces.db
+    volumes:
+      - ./relayer_data:/app/relayer_data
+    depends_on:
+      chain-a:
+        condition: service_healthy
+      chain-b:
+        condition: service_healthy
+      deployer:
+        condition: service_completed_successfully
+
+  deployer:
+    build:
+      context: .
+      dockerfile: relayer/Dockerfile
+    command: >
+      sh -c "npx hardhat run scripts/deploy.js --network chainA && npx hardhat run scripts/deploy.js --network chainB"
+    environment:
+      - CHAIN_A_RPC_URL=http://chain-a:8545
+      - CHAIN_B_RPC_URL=http://chain-b:9545
+      - DEPLOYER_PRIVATE_KEY=${DEPLOYER_PRIVATE_KEY}
     volumes:
       - ./relayer_data:/app/relayer_data
     depends_on:

@@ -1,4 +1,7 @@
-FROM node:18-alpine
+FROM node:20-alpine
+
+# Install netcat for healthchecks
+RUN apk add --no-cache netcat-openbsd
 
 WORKDIR /app
 

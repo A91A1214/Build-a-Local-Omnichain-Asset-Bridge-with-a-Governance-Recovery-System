@@ -41,12 +41,30 @@ async function main() {
     const walletA = new ethers.Wallet(deployerKey, providerA);
     const walletB = new ethers.Wallet(deployerKey, providerB);
 
-    // Load contract addresses (these would be deployed and stored)
-    // For this simulation, we'll need to read them from a deployment manifest or env
-    const bridgeLockAddr = process.env.BRIDGE_LOCK_ADDRESS;
-    const bridgeMintAddr = process.env.BRIDGE_MINT_ADDRESS;
-    const govVotingAddr = process.env.GOV_VOTING_ADDRESS;
-    const govEmergencyAddr = process.env.GOV_EMERGENCY_ADDRESS;
+    // Wait for address files to appear (if not in env)
+    let bridgeLockAddr = process.env.BRIDGE_LOCK_ADDRESS;
+    let bridgeMintAddr = process.env.BRIDGE_MINT_ADDRESS;
+    let govVotingAddr = process.env.GOV_VOTING_ADDRESS;
+    let govEmergencyAddr = process.env.GOV_EMERGENCY_ADDRESS;
+
+    if (!bridgeLockAddr || !bridgeMintAddr) {
+        console.log("Waiting for deployment address files...");
+        while (true) {
+            const pathA = "/app/relayer_data/addresses_chainA.json";
+            const pathB = "/app/relayer_data/addresses_chainB.json";
+            if (fs.existsSync(pathA) && fs.existsSync(pathB)) {
+                const addrsA = JSON.parse(fs.readFileSync(pathA));
+                const addrsB = JSON.parse(fs.readFileSync(pathB));
+                bridgeLockAddr = addrsA.BRIDGE_LOCK_ADDRESS;
+                govEmergencyAddr = addrsA.GOV_EMERGENCY_ADDRESS;
+                bridgeMintAddr = addrsB.BRIDGE_MINT_ADDRESS;
+                govVotingAddr = addrsB.GOV_VOTING_ADDRESS;
+                console.log("Addresses loaded from files.");
+                break;
+            }
+            await new Promise(r => setTimeout(r, 2000));
+        }
+    }
 
     const bridgeLock = new ethers.Contract(bridgeLockAddr, BridgeLockABI, walletA);
     const bridgeMint = new ethers.Contract(bridgeMintAddr, BridgeMintABI, walletB);
