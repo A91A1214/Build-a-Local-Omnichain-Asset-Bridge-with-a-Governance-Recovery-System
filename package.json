@@ -1,0 +1,20 @@
+{
+  "name": "omnichain-bridge",
+  "version": "1.0.0",
+  "description": "A local omnichain asset bridge with a governance recovery system.",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "relayer": "node relayer/index.js"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.8.1",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.1"
+  }
+}

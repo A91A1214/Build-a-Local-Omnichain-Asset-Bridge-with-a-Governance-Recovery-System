@@ -1,0 +1,35 @@
+# Hardhat
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+hardhat-network-helpers-test-contracts/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+
+# Environment variables
+.env
+
+# Relayer data (persistence)
+relayer_data/*.db
+relayer_data/*.sqlite
+
+# Docker
+.dockerignore
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
